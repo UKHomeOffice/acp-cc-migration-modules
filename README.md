@@ -34,7 +34,7 @@ release tag:
 
 ```hcl
 module "datasync" {
-  source = "git::https://github.com/<org>/acp-cc-migration-modules.git//modules/datasync-s3?ref=<version>"
+  source = "git::https://github.com/UKHomeOffice/acp-cc-migration-modules.git//modules/datasync-s3?ref=<version>"
 
   name_prefix = "${var.service_name}-${var.environment}"
   tags        = var.global_tags

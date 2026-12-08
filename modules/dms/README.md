@@ -71,7 +71,7 @@ they survive when the migration is removed.
 
 ```hcl
 module "dms" {
-  source = "git::https://github.com/<org>/acp-cc-migration-modules.git//modules/dms?ref=<version>"
+  source = "git::https://github.com/UKHomeOffice/acp-cc-migration-modules.git//modules/dms?ref=<version>"
 
   name_prefix = "orders-dev"
   tags        = var.global_tags
