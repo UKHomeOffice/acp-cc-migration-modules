@@ -33,15 +33,68 @@ locals {
 
   active_transfers = var.create_transfers ? var.transfers : {}
 
+  log_group_name  = "/aws/datasync/${var.name_prefix}"
+  log_group_arn   = "arn:${local.partition}:logs:${local.region}:${local.account_id}:log-group:${local.log_group_name}"
+  log_kms_key_arn = var.log_kms_key_arn != null ? var.log_kms_key_arn : aws_kms_key.logs[0].arn
+
   schedules = {
     for k, t in var.transfers :
     k => t.schedule_expression != null ? t.schedule_expression : var.schedule_expression
   }
 }
 
+data "aws_iam_policy_document" "log_key" {
+  count = var.log_kms_key_arn == null ? 1 : 0
+
+  statement {
+    sid       = "AccountAdministration"
+    actions   = ["kms:*"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:${local.partition}:iam::${local.account_id}:root"]
+    }
+  }
+
+  statement {
+    sid = "CloudWatchLogs"
+    actions = [
+      "kms:Decrypt*",
+      "kms:Describe*",
+      "kms:Encrypt*",
+      "kms:GenerateDataKey*",
+      "kms:ReEncrypt*",
+    ]
+    resources = ["*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["logs.${local.region}.amazonaws.com"]
+    }
+
+    condition {
+      test     = "ArnEquals"
+      variable = "kms:EncryptionContext:aws:logs:arn"
+      values   = [local.log_group_arn]
+    }
+  }
+}
+
+resource "aws_kms_key" "logs" {
+  count = var.log_kms_key_arn == null ? 1 : 0
+
+  description             = "DataSync task logs for ${var.name_prefix}"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+  policy                  = data.aws_iam_policy_document.log_key[0].json
+  tags                    = var.tags
+}
+
 resource "aws_cloudwatch_log_group" "this" {
-  name              = "/aws/datasync/${var.name_prefix}"
+  name              = local.log_group_name
   retention_in_days = var.log_retention_days
+  kms_key_id        = local.log_kms_key_arn
   tags              = var.tags
 }
 

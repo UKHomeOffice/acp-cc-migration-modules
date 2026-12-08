@@ -173,3 +173,40 @@ run "remove_deleted_needs_changed_mode" {
 
   expect_failures = [var.remove_deleted_files]
 }
+
+run "creates_log_key_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(aws_kms_key.logs) == 1 && aws_kms_key.logs[0].enable_key_rotation
+    error_message = "Expected the module to create a rotating KMS key for the log group."
+  }
+
+  assert {
+    condition     = aws_cloudwatch_log_group.this.retention_in_days == 365
+    error_message = "Expected logs to be kept for a year by default."
+  }
+}
+
+run "uses_given_log_key" {
+  command = plan
+
+  variables {
+    log_kms_key_arn = "arn:aws:kms:eu-west-2:222222222222:key/11111111-2222-3333-4444-555555555555"
+  }
+
+  assert {
+    condition     = length(aws_kms_key.logs) == 0 && aws_cloudwatch_log_group.this.kms_key_id == var.log_kms_key_arn
+    error_message = "Expected the given key on the log group, and no new key."
+  }
+}
+
+run "invalid_log_retention" {
+  command = plan
+
+  variables {
+    log_retention_days = 100
+  }
+
+  expect_failures = [var.log_retention_days]
+}

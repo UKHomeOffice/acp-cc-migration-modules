@@ -54,6 +54,17 @@ variable "secrets_kms_key_arns" {
   default     = []
 }
 
+variable "kms_key_arn" {
+  description = "KMS key that encrypts the endpoint settings and the replication's storage. When null, the module creates a key"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.kms_key_arn == null || can(regex("^arn:aws[a-z-]*:kms:", var.kms_key_arn))
+    error_message = "kms_key_arn must be a KMS key ARN."
+  }
+}
+
 variable "source_database_name" {
   description = "Source database name. Required for PostgreSQL engines"
   type        = string

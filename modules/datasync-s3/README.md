@@ -22,6 +22,7 @@ removed.
 | --- | --- |
 | `aws_iam_role.this`, `aws_iam_role_policy.access` | always |
 | `aws_cloudwatch_log_group.this`, `aws_cloudwatch_log_resource_policy.this` | always |
+| `aws_kms_key.logs` | when `log_kms_key_arn` is not set |
 | `aws_datasync_location_s3.source`, `aws_datasync_location_s3.destination` | one per transfer, when `create_transfers = true` |
 | `aws_datasync_task.this` | one per transfer, when `create_transfers = true` |
 
@@ -43,7 +44,8 @@ removed.
 | `schedule_expression` | Schedule for all tasks, `cron(...)` or `rate(...)` in UTC | `string` | `null` | no |
 | `verify_mode` | `ONLY_FILES_TRANSFERRED`, `POINT_IN_TIME_CONSISTENT` or `NONE` | `string` | `"ONLY_FILES_TRANSFERRED"` | no |
 | `log_level` | `OFF`, `BASIC` (errors) or `TRANSFER` (every object) | `string` | `"BASIC"` | no |
-| `log_retention_days` | Retention of the task log group | `number` | `90` | no |
+| `log_retention_days` | Retention of the task log group, in a period CloudWatch Logs accepts | `number` | `365` | no |
+| `log_kms_key_arn` | KMS key for the task log group. Its policy must allow `logs.<region>.amazonaws.com`. When not set, the module creates one | `string` | `null` | no |
 
 Each entry in `transfers`:
 
@@ -143,4 +145,5 @@ directly. On a versioned destination bucket the deletes leave delete markers.
 
 After cutover, set `create_transfers = false` and deploy to remove the tasks,
 then remove the module and deploy again. Ask the source account owners to take
-the statements out of their bucket and key policies.
+the statements out of their bucket and key policies. A log key the module created
+is deleted after a 7-day waiting period.
