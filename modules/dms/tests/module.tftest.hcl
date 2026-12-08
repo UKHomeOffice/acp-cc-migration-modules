@@ -11,6 +11,18 @@ mock_provider "aws" {
     }
   }
 
+  mock_data "aws_partition" {
+    defaults = {
+      partition = "aws"
+    }
+  }
+
+  mock_data "aws_caller_identity" {
+    defaults = {
+      account_id = "222222222222"
+    }
+  }
+
   mock_resource "aws_iam_role" {
     defaults = {
       arn = "arn:aws:iam::222222222222:role/svc-dev-dms-secrets"
@@ -174,4 +186,31 @@ run "bad_name_prefix" {
   }
 
   expect_failures = [var.name_prefix]
+}
+
+run "creates_kms_key_by_default" {
+  command = plan
+
+  assert {
+    condition     = length(aws_kms_key.this) == 1 && aws_kms_key.this[0].enable_key_rotation
+    error_message = "Expected the module to create a rotating KMS key when kms_key_arn is not set."
+  }
+}
+
+run "uses_given_kms_key" {
+  command = plan
+
+  variables {
+    kms_key_arn = "arn:aws:kms:eu-west-2:222222222222:key/11111111-2222-3333-4444-555555555555"
+  }
+
+  assert {
+    condition = alltrue([
+      length(aws_kms_key.this) == 0,
+      aws_dms_endpoint.source.kms_key_arn == var.kms_key_arn,
+      aws_dms_endpoint.target.kms_key_arn == var.kms_key_arn,
+      aws_dms_replication_config.this.compute_config[0].kms_key_id == var.kms_key_arn
+    ])
+    error_message = "Expected the given key on both endpoints and the replication, and no new key."
+  }
 }

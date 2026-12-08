@@ -1,7 +1,12 @@
+data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
+data "aws_partition" "current" {}
 
 locals {
-  region = data.aws_region.current.region
+  account_id  = data.aws_caller_identity.current.account_id
+  region      = data.aws_region.current.region
+  partition   = data.aws_partition.current.partition
+  kms_key_arn = var.kms_key_arn != null ? var.kms_key_arn : aws_kms_key.this[0].arn
 
   generated_table_mappings = jsonencode({
     rules = [
@@ -22,6 +27,31 @@ locals {
     FullLoadSettings   = { TargetTablePrepMode = var.target_table_prep_mode }
     ValidationSettings = { EnableValidation = var.enable_validation }
   })
+}
+
+data "aws_iam_policy_document" "key" {
+  count = var.kms_key_arn == null ? 1 : 0
+
+  statement {
+    sid       = "AccountAdministration"
+    actions   = ["kms:*"]
+    resources = ["*"]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:${local.partition}:iam::${local.account_id}:root"]
+    }
+  }
+}
+
+resource "aws_kms_key" "this" {
+  count = var.kms_key_arn == null ? 1 : 0
+
+  description             = "DMS replication for ${var.name_prefix}"
+  enable_key_rotation     = true
+  deletion_window_in_days = 7
+  policy                  = data.aws_iam_policy_document.key[0].json
+  tags                    = var.tags
 }
 
 resource "aws_security_group" "this" {
@@ -101,6 +131,7 @@ resource "aws_dms_endpoint" "source" {
   certificate_arn                 = try(aws_dms_certificate.this[0].certificate_arn, null)
   secrets_manager_arn             = var.source_secret_arn
   secrets_manager_access_role_arn = aws_iam_role.secrets.arn
+  kms_key_arn                     = local.kms_key_arn
   tags                            = var.tags
 
   depends_on = [aws_iam_role_policy.secrets]
@@ -115,6 +146,7 @@ resource "aws_dms_endpoint" "target" {
   certificate_arn                 = try(aws_dms_certificate.this[0].certificate_arn, null)
   secrets_manager_arn             = var.target_secret_arn
   secrets_manager_access_role_arn = aws_iam_role.secrets.arn
+  kms_key_arn                     = local.kms_key_arn
   tags                            = var.tags
 
   depends_on = [aws_iam_role_policy.secrets]
@@ -136,6 +168,7 @@ resource "aws_dms_replication_config" "this" {
     min_capacity_units          = var.min_capacity_units
     max_capacity_units          = var.max_capacity_units
     multi_az                    = var.multi_az
+    kms_key_id                  = local.kms_key_arn
   }
 
   depends_on = [aws_iam_role_policy_attachment.dms_cloudwatch_logs]

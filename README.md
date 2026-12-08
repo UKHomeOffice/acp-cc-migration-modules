@@ -122,8 +122,10 @@ lowest version (see [Testing](#testing)).
 
 **Checks on every pull request.** `terraform fmt`, `terraform validate`,
 `terraform test`, TFLint and Checkov, using Core Cloud's shared actions pinned
-to a release. SonarQube runs too, if Core Cloud's runner is available to this
-repo.
+to a release. Checkov uses Core Cloud's own policies as well, so fix its
+findings rather than skipping them. SonarQube is only available in the
+Home-Office-Digital organisation, so the job is skipped while this repo is in
+`UKHomeOffice`.
 
 **Semantic versions.** Releases are tagged from pull request labels (see
 [Pull requests and releases](#pull-requests-and-releases)).

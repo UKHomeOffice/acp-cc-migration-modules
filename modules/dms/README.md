@@ -26,6 +26,7 @@ they survive when the migration is removed.
 | `aws_security_group.this` and its egress rules | always |
 | `aws_vpc_security_group_ingress_rule.target_from_dms` | always: one rule on the target database's security group |
 | `aws_iam_role.secrets`, `aws_iam_role_policy.secrets` | always: lets DMS read the two secrets |
+| `aws_kms_key.this` | when `kms_key_arn` is not set: encrypts the endpoints and the replication's storage |
 | `aws_dms_certificate.this` | when `ca_certificate_pem` is set |
 | `dms-vpc-role`, `dms-cloudwatch-logs-role` | when `create_service_roles = true` |
 
@@ -47,6 +48,7 @@ they survive when the migration is removed.
 | `source_database_name`, `target_database_name` | Database names. Required for PostgreSQL engines | `string` | `null` | no |
 | `source_port`, `target_port` | Database ports | `number` | `3306` | no |
 | `secrets_kms_key_arns` | Customer-managed KMS keys that encrypt the secrets | `list(string)` | `[]` | no |
+| `kms_key_arn` | KMS key for the endpoints and the replication's storage. When not set, the module creates one | `string` | `null` | no |
 | `ssl_mode` | `none`, `require`, `verify-ca` or `verify-full` | `string` | `"require"` | no |
 | `ca_certificate_pem` | CA bundle for `verify-ca` or `verify-full` | `string` | `null` | no |
 | `aws_service_cidr_blocks` | Ranges DMS reaches AWS services through on 443, such as VPC endpoints | `list(string)` | `[]` | no |
@@ -134,4 +136,5 @@ those results for the Validate stage before cutover.
 After cutover, stop the replication, remove the module and deploy. This
 removes the endpoints, the security group and its rule on the target database,
 and, if this module created them, the account-wide DMS roles. Ask ACP to
-remove the access they granted.
+remove the access they granted. A KMS key the module created is deleted after
+a 7-day waiting period.

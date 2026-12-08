@@ -142,5 +142,21 @@ variable "log_level" {
 variable "log_retention_days" {
   description = "Retention of the task log group in days"
   type        = number
-  default     = 90
+  default     = 365
+
+  validation {
+    condition     = contains([1, 3, 5, 7, 14, 30, 60, 90, 120, 150, 180, 365, 400, 545, 731, 1096, 1827, 2192, 2557, 2922, 3288, 3653], var.log_retention_days)
+    error_message = "log_retention_days must be a retention period CloudWatch Logs accepts, such as 90, 365 or 731."
+  }
+}
+
+variable "log_kms_key_arn" {
+  description = "KMS key that encrypts the task log group. Its policy must allow the CloudWatch Logs service. When null, the module creates a key"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.log_kms_key_arn == null || can(regex("^arn:aws[a-z-]*:kms:", var.log_kms_key_arn))
+    error_message = "log_kms_key_arn must be a KMS key ARN."
+  }
 }
