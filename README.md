@@ -278,6 +278,31 @@ Tips for mocked tests:
 - A `major` release needs a note in the changelog telling callers what to
   change.
 
+### Signed commits
+
+`main` only accepts signed commits, and cannot be pushed to directly or
+deleted. Core Cloud's Home-Office-Digital organisation requires signed
+commits, so signing here keeps this repo ready to move there.
+
+Set up signing once, with the SSH key you already use for GitHub:
+
+```sh
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub
+git config --global commit.gpgsign true
+git config --global tag.gpgsign true
+```
+
+Then add the same public key to GitHub as a **Signing key**, under
+Settings → SSH and GPG keys → New SSH key. A key added only for
+authentication does not count. Signed commits show as **Verified** on GitHub.
+
+Merge pull requests with **Merge** or **Squash**, which GitHub signs.
+**Rebase** is refused, because the rebased commits would be unsigned.
+
+Commits from before this rule are unsigned. Core Cloud can turn their rules
+off while a repo moves, so these older commits do not block a move.
+
 ## Building a module for Core Cloud
 
 When a service needs lasting infrastructure that Core Cloud has no module for,
