@@ -1,0 +1,83 @@
+name: Validate Terraform with Checkov, TFLint and Sonarqube
+
+on:
+  workflow_call:
+    secrets:
+      sonar_token:
+        required: true
+      sonar_host_url:
+        required: true
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+  id-token: write
+  actions: read
+  security-events: write
+
+jobs:
+  RunTerraformValidation:
+    name: Run Terraform SAST (${{ matrix.module }})
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+      security-events: write
+    runs-on: ubuntu-latest
+    env:
+      TF_INPUT: "false"
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - datasync-s3
+
+    steps:
+      - name: Clone the Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ~1.12.0
+
+      - name: terraform init (no backend)
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/init@fecd7a1e7ffa6891409e07d8830539a4579dd708 # 1.5.0
+        with:
+          use-backend: false
+          terraform-version: ~1.12.0
+          working-directory: modules/${{ matrix.module }}
+
+      - name: Terraform tests
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/test@fecd7a1e7ffa6891409e07d8830539a4579dd708 # 1.5.0
+        with:
+          working-directory: modules/${{ matrix.module }}
+
+      - name: terraform validate
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/validate@fecd7a1e7ffa6891409e07d8830539a4579dd708 # 1.5.0
+        with:
+          working-directory: modules/${{ matrix.module }}
+
+      - name: Terraform Format
+        uses: Home-Office-Digital/core-cloud-workflow-terraform-actions/actions/fmt@fecd7a1e7ffa6891409e07d8830539a4579dd708 # 1.5.0
+        with:
+          working-directory: modules/${{ matrix.module }}
+
+      - name: TFLint
+        id: lint
+        if: success() || failure()
+        uses: Home-Office-Digital/core-cloud-workflow-tflint-scan@268b840d0e48fa86be281a5727909655311f7af4 # 0.3.2
+
+  sonarqube-scanner:
+    uses: Home-Office-Digital/core-cloud-workflow-sonarqube-scan/.github/workflows/sonarqube-scan.yaml@43cc08418ced802ad127b754acd51f16b75bccbe # 1.3.0
+    with:
+      runner: cc-ghec-actions-runner-live1
+    secrets:
+      sonar_token: ${{ secrets.sonar_token }}
+      sonar_host_url: ${{ secrets.sonar_host_url }}
+
+  checkov-scan:
+    uses: Home-Office-Digital/core-cloud-workflow-checkov-sast-scan/.github/workflows/checkov-scan-base.yaml@f784ad62383723a06856bf5fb4ef1332ca25d8dc # 1.22.3
