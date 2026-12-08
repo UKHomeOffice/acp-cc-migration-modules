@@ -4,6 +4,10 @@ Semantic versioning (https://semver.org/) applies to every release.
 
 ### [Unreleased]
 
+### [0.1.0] 2026-12-08
+
+First release.
+
 - `datasync-s3`: first version, ported from the `acp-cc-migration` prototype.
   - Required `tags` with the eight mandatory Core Cloud keys.
   - Descriptions and validation on every variable.
