@@ -34,6 +34,7 @@ removed.
 | `tags` | Tags for all resources. Must contain the eight mandatory Core Cloud keys | `map(string)` | n/a | yes |
 | `transfers` | Buckets to copy, keyed by a short name (see below) | `map(object)` | n/a | yes |
 | `create_transfers` | Create the locations and tasks. Leave `false` until the source policies are in place | `bool` | `false` | no |
+| `permissions_boundary` | ARN of the permissions boundary for every IAM role the module creates. Core Cloud accounts require one | `string` | `null` | no |
 | `source_account_id` | Account that owns the source buckets. When set, the role can only read buckets owned by it | `string` | `null` | no |
 | `source_policy_principals` | Extra principals for the source bucket policy, such as the role Terraform runs as | `list(string)` | `[]` | no |
 | `source_kms_key_arns` | KMS keys that encrypt the source buckets | `list(string)` | `[]` | no |

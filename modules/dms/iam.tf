@@ -10,9 +10,10 @@ data "aws_iam_policy_document" "dms_assume" {
 }
 
 resource "aws_iam_role" "secrets" {
-  name               = "${var.name_prefix}-dms-secrets"
-  assume_role_policy = data.aws_iam_policy_document.dms_assume.json
-  tags               = var.tags
+  name                 = "${var.name_prefix}-dms-secrets"
+  assume_role_policy   = data.aws_iam_policy_document.dms_assume.json
+  permissions_boundary = var.permissions_boundary
+  tags                 = var.tags
 }
 
 data "aws_iam_policy_document" "secrets" {
@@ -42,9 +43,10 @@ resource "aws_iam_role_policy" "secrets" {
 resource "aws_iam_role" "dms_vpc" {
   count = var.create_service_roles ? 1 : 0
 
-  name               = "dms-vpc-role"
-  assume_role_policy = data.aws_iam_policy_document.dms_assume.json
-  tags               = var.tags
+  name                 = "dms-vpc-role"
+  assume_role_policy   = data.aws_iam_policy_document.dms_assume.json
+  permissions_boundary = var.permissions_boundary
+  tags                 = var.tags
 }
 
 resource "aws_iam_role_policy_attachment" "dms_vpc" {
@@ -57,9 +59,10 @@ resource "aws_iam_role_policy_attachment" "dms_vpc" {
 resource "aws_iam_role" "dms_cloudwatch_logs" {
   count = var.create_service_roles ? 1 : 0
 
-  name               = "dms-cloudwatch-logs-role"
-  assume_role_policy = data.aws_iam_policy_document.dms_assume.json
-  tags               = var.tags
+  name                 = "dms-cloudwatch-logs-role"
+  assume_role_policy   = data.aws_iam_policy_document.dms_assume.json
+  permissions_boundary = var.permissions_boundary
+  tags                 = var.tags
 }
 
 resource "aws_iam_role_policy_attachment" "dms_cloudwatch_logs" {

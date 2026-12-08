@@ -214,3 +214,20 @@ run "uses_given_kms_key" {
     error_message = "Expected the given key on both endpoints and the replication, and no new key."
   }
 }
+
+run "permissions_boundary_on_every_role" {
+  command = plan
+
+  variables {
+    permissions_boundary = "arn:aws:iam::222222222222:policy/core-cloud-boundary"
+  }
+
+  assert {
+    condition = alltrue([
+      aws_iam_role.secrets.permissions_boundary == var.permissions_boundary,
+      aws_iam_role.dms_vpc[0].permissions_boundary == var.permissions_boundary,
+      aws_iam_role.dms_cloudwatch_logs[0].permissions_boundary == var.permissions_boundary
+    ])
+    error_message = "Expected the permissions boundary on every role the module creates."
+  }
+}

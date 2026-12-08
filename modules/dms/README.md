@@ -36,6 +36,7 @@ they survive when the migration is removed.
 | --- | --- | --- | --- | :---: |
 | `name_prefix` | Prefix for resource names, usually `<service>-<env>`. Starts with a letter | `string` | n/a | yes |
 | `tags` | Tags for all resources. Must contain the eight mandatory Core Cloud keys | `map(string)` | n/a | yes |
+| `permissions_boundary` | ARN of the permissions boundary for every IAM role the module creates. Core Cloud accounts require one | `string` | `null` | no |
 | `source_secret_arn` | Secret with the source connection (see [Secrets](#secrets)) | `string` | n/a | yes |
 | `target_secret_arn` | Secret with the target connection | `string` | n/a | yes |
 | `vpc_id` | VPC that DMS runs in | `string` | n/a | yes |

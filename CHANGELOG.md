@@ -4,6 +4,12 @@ Semantic versioning (https://semver.org/) applies to every release.
 
 ### [Unreleased]
 
+### [0.2.0] 2026-12-08
+
+- `datasync-s3` and `dms`: optional `permissions_boundary`, set on every IAM
+  role the modules create. Core Cloud accounts require a permissions boundary
+  on roles that tenants create.
+
 ### [0.1.0] 2026-12-08
 
 First release.

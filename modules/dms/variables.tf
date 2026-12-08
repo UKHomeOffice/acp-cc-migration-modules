@@ -27,6 +27,17 @@ variable "tags" {
   }
 }
 
+variable "permissions_boundary" {
+  description = "ARN of the permissions boundary to set on every IAM role this module creates. Core Cloud accounts require one on roles that tenants create"
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.permissions_boundary == null || can(regex("^arn:aws[a-z-]*:iam::[0-9]{12}:policy/.+$", var.permissions_boundary))
+    error_message = "permissions_boundary must be an IAM policy ARN."
+  }
+}
+
 variable "engine_name" {
   description = "Database engine of both source and target, as DMS names it"
   type        = string
