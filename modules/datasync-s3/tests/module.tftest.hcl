@@ -210,3 +210,26 @@ run "invalid_log_retention" {
 
   expect_failures = [var.log_retention_days]
 }
+
+run "permissions_boundary_on_role" {
+  command = plan
+
+  variables {
+    permissions_boundary = "arn:aws:iam::222222222222:policy/core-cloud-boundary"
+  }
+
+  assert {
+    condition     = aws_iam_role.this.permissions_boundary == var.permissions_boundary
+    error_message = "Expected the permissions boundary on the DataSync role."
+  }
+}
+
+run "invalid_permissions_boundary" {
+  command = plan
+
+  variables {
+    permissions_boundary = "core-cloud-boundary"
+  }
+
+  expect_failures = [var.permissions_boundary]
+}
