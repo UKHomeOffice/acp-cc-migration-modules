@@ -10,6 +10,7 @@ Lasting infrastructure comes from Core Cloud's own module repos, not from here.
 | Module | Moves |
 | --- | --- |
 | [datasync-s3](modules/datasync-s3) | S3 buckets, with AWS DataSync |
+| [dms](modules/dms) | Databases, with AWS DMS Serverless |
 
 ## Using a module
 

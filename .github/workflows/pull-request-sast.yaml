@@ -34,6 +34,7 @@ jobs:
       matrix:
         module:
           - datasync-s3
+          - dms
 
     steps:
       - name: Clone the Repository
